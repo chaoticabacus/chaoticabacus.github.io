@@ -62,4 +62,12 @@ exiftool -all= -tagsfromfile @ -Copyright -Artist photos/NEW-PHOTO.jpg
 
 ## Updating the site
 
-Just edit `index.html` and push to `main`. Changes go live in ~60 seconds.
+The gallery, project views and navigation live in `index.html`. The photography
+and writing archive lives in `reporting.html`. Run `python3 -m http.server 8080`
+from the repository root to preview both. Pushing to `main` publishes the site.
+
+Each project also has a small static preview at `work/<article-id>/index.html`.
+When adding a project, copy an existing preview and update its title, description,
+image, dimensions, URLs and fallback link. Use the full HTTPS address for social
+metadata. The fallback link uses the original `/#<article-id>` address to open
+the project in the shared gallery. Keep the ID stable so old links still work.

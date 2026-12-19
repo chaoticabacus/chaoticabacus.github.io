@@ -13,13 +13,13 @@
   <meta property="og:title" content="Reporting archive | Kern Hendricks">
   <meta property="og:description" content="Photography and writing by Kern Hendricks, a London-based self-shooting producer and documentary camera operator.">
   <meta property="og:url" content="https://kernhendricks.com/reporting.html">
-  <meta property="og:image" content="https://kernhendricks.com/photos/coal-worker.jpg">
-  <meta property="og:image:alt" content="A coal miner at work underground, photographed by Kern Hendricks">
+  <meta property="og:image" content="https://kernhendricks.com/photos/child-mountain-ridge.jpg">
+  <meta property="og:image:alt" content="A child on a mountain ridge below snow-capped peaks, photographed by Kern Hendricks">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@kernhendricks">
   <meta name="twitter:title" content="Reporting archive | Kern Hendricks">
   <meta name="twitter:description" content="Photography and writing by Kern Hendricks, a London-based self-shooting producer and documentary camera operator.">
-  <meta name="twitter:image" content="https://kernhendricks.com/photos/coal-worker.jpg">
+  <meta name="twitter:image" content="https://kernhendricks.com/photos/child-mountain-ridge.jpg">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%230b0b09'/><text x='16' y='22' font-family='serif' font-size='18' font-weight='300' fill='%23c8a96e' text-anchor='middle'>KH</text></svg>">
   <link rel="preload" as="font" type="font/woff2" href="fonts/dm-sans.woff2" crossorigin>
 
@@ -91,7 +91,16 @@
     .nav-links a { color: var(--muted); }
     .nav-links [aria-current] { color: var(--text); }
     footer { padding-block: 32px; color: var(--muted); font-size: .85rem; }
-    footer .row { justify-content: space-between; }
+    footer .row { justify-content: space-between; gap: 0 18px; }
+    .footer-contact { display: flex; align-items: center; gap: 0 10px; flex-wrap: wrap; }
+    .footer-contact span { white-space: nowrap; }
+    @media (min-width: 671px) {
+      footer .row { display: grid; grid-template-columns: 1fr auto 1fr; }
+      footer .row > a { justify-self: end; }
+    }
+    @media (max-width: 670px) {
+      .footer-contact { order: -1; width: 100%; }
+    }
     footer .link { font-size: inherit; }
     @media (hover: hover) {
       a:hover, button:hover, .nav-links a:hover { color: var(--accent); }
@@ -378,6 +387,11 @@
   <footer>
     <div class="row wrap">
       <span>© 2026 Kern Hendricks</span>
+      <div class="footer-contact">
+        <span>London, UK</span>
+        <span aria-hidden="true">·</span>
+        <a class="link" href="mailto:kernhendricks@gmail.com">kernhendricks@gmail.com</a>
+      </div>
       <a class="link" href="index.html#about"><svg class="icon" aria-hidden="true"><use href="#back"/></svg>About Kern</a>
     </div>
   </footer>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-GB">
+<html lang="en-GB" class="no-js">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -21,19 +21,19 @@
   <meta name="twitter:description" content="Films, photographs and stories by Kern Hendricks, a filmmaker and photographer based in London.">
   <meta name="twitter:image" content="https://kernhendricks.com/photos/coal-worker.jpg">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%230b0b09'/><text x='16' y='22' font-family='serif' font-size='18' font-weight='300' fill='%23c8a96e' text-anchor='middle'>KH</text></svg>">
-  <link rel="preload" as="font" type="font/woff2" href="fonts/dm-sans.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="/fonts/dm-sans.woff2" crossorigin>
 
   <style>
     /* Latin subsets from Google Fonts. Text stays visible while fonts load. */
     @font-face {
       font-family: "DM Sans";
-      src: url("fonts/dm-sans.woff2") format("woff2");
+      src: url("/fonts/dm-sans.woff2") format("woff2");
       font-weight: 400 600;
       font-display: swap;
     }
     @font-face {
       font-family: "DM Mono";
-      src: url("fonts/dm-mono.woff2") format("woff2");
+      src: url("/fonts/dm-mono.woff2") format("woff2");
       font-display: swap;
     }
     :root {
@@ -91,7 +91,16 @@
     .nav-links a { color: var(--muted); }
     .nav-links [aria-current] { color: var(--text); }
     footer { padding-block: 32px; color: var(--muted); font-size: .85rem; }
-    footer .row { justify-content: space-between; }
+    footer .row { justify-content: space-between; gap: 0 18px; }
+    .footer-contact { display: flex; align-items: center; gap: 0 10px; flex-wrap: wrap; }
+    .footer-contact span { white-space: nowrap; }
+    @media (min-width: 671px) {
+      footer .row { display: grid; grid-template-columns: 1fr auto 1fr; }
+      footer .row > a { justify-self: end; }
+    }
+    @media (max-width: 670px) {
+      .footer-contact { order: -1; width: 100%; }
+    }
     footer .link { font-size: inherit; }
     @media (hover: hover) {
       a:hover, button:hover, .nav-links a:hover { color: var(--accent); }
@@ -108,7 +117,8 @@
     }
 
     /* Film and photography covers */
-    #work, .project { scroll-margin-top: var(--nav); }
+    #work { scroll-margin-top: var(--nav); }
+    .project { scroll-margin-top: calc(var(--nav) + 72px); }
     #about, #contact { scroll-margin-top: calc(var(--nav) + 4svh + 2px); }
     .gallery {
       display: grid;
@@ -157,13 +167,24 @@
     .motion .start, .motion.paused .stop { display: none; }
     .motion.paused .start { display: block; }
 
-    /* Each project keeps a shareable address, with a single copy of its media. */
-    .detail, .back, #about, .watch-cover { display: none; }
-    body:has(.project:target, #about:target, #contact:target) .motion { display: none; }
-    body:has(.project:target) :is(.gallery-title, .album, .teaser, .more > .link, .project:not(:target)) { display: none; }
-    body:has(.project:target) :is(.gallery, .more) { display: block; margin: 0; }
+    /* The same project opens from a shared URL or an original fragment link. */
+    .detail, .project-nav, #about, .watch-cover { display: none; }
+    body:has(.project:is(.current, .no-js :target)) .project-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1400px;
+      margin: 0 auto 28px;
+      color: var(--muted);
+    }
+    .project-nav .link { font-size: .88rem; }
+    .project-nav .icon { width: 15px; height: 15px; }
+    .project-nav .next .icon { transform: rotate(180deg); }
+    body:has(.project:is(.current, .no-js :target), #about:target, #contact:target) .motion { display: none; }
+    body:has(.project:is(.current, .no-js :target)) :is(.gallery-title, .album, .teaser, .more > .link, .project:not(.current, .no-js :target)) { display: none; }
+    body:has(.project:is(.current, .no-js :target)) :is(.gallery, .more) { display: block; margin: 0; }
     body:has(#about:target, #contact:target) #work { display: none; }
-    .project:target {
+    .project:is(.current, .no-js :target) {
       max-width: 1400px;
       margin: 0 auto var(--space);
       display: grid;
@@ -171,20 +192,25 @@
       gap: 28px 5%;
       align-items: start;
     }
-    .project:target .back { display: inline-flex; grid-column: 1/-1; justify-self: start; color: var(--muted); }
-    .project:target .cover-links { display: none; }
-    .project:target .detail { display: block; max-width: 55ch; }
-    .project:target .watch-cover {
+    .project:is(.current, .no-js :target) :is(.cover-links, video) { display: none; }
+    .project:is(.current, .no-js :target) .detail { display: block; max-width: 55ch; }
+    .project:is(.current, .no-js :target) .watch-cover {
       position: absolute;
       inset: 0;
-      display: grid;
-      place-items: center;
+      display: block;
       color: white;
     }
     .watch-cover:focus-visible { outline-offset: -4px; }
-    .watch-cover svg { width: 60px; height: 60px; filter: drop-shadow(0 1px 6px #222); }
-    .project:target picture img { aspect-ratio: auto; }
-    .project:target .frame.photo { aspect-ratio: auto; }
+    .watch-cover img { position: absolute; inset: 0; }
+    .watch-cover svg {
+      position: absolute;
+      left: 4%;
+      bottom: 7%;
+      width: clamp(40px, 4vw, 52px);
+      filter: drop-shadow(0 1px 4px #222);
+    }
+    .project:is(.current, .no-js :target) picture img { aspect-ratio: auto; }
+    .project:is(.current, .no-js :target) .frame.photo { aspect-ratio: auto; }
     .detail h1, .bio h1 { font-size: clamp(1.45rem, 2.1vw, 2.1rem); font-weight: 450; line-height: 1.24; letter-spacing: -.025em; margin: 14px 0; text-wrap: balance; }
     .detail p, .bio p { margin-bottom: 1rem; text-wrap: pretty; }
     .detail .credit { font-size: .92rem; color: var(--muted); margin-bottom: 24px; }
@@ -192,8 +218,8 @@
     .detail .row { margin-top: 18px; }
     .detail .link, .bio .link { color: var(--accent); }
     .detail .link:hover, .bio .link:hover { color: var(--text); }
-    .project.text-only:target { display: block; max-width: 640px; }
-    .text-only .detail { margin-top: 36px; max-width: 62ch; }
+    .project.text-only:is(.current, .no-js :target) { display: block; max-width: 640px; }
+    .text-only .detail { max-width: 62ch; }
 
     /* About and contact */
     #about:target, #about:has(#contact:target) {
@@ -218,14 +244,18 @@
       a, button { transition: color .18s ease; }
     }
     @media (max-width: 960px) {
-      .project:target { grid-template-columns: minmax(0, 1fr); gap: 18px; max-width: 740px; }
+      body:has(.project:is(.current, .no-js :target)) .project-nav { max-width: 740px; margin-bottom: 18px; }
+      .project:is(.current, .no-js :target) { grid-template-columns: minmax(0, 1fr); gap: 18px; max-width: 740px; }
       .more > .link, .teaser { font-size: .83rem; }
     }
     @media (max-width: 760px) {
       .gallery, .more { grid-template-columns: 1fr; }
       .more { margin: 20px 6px 0; }
       .more .project:nth-child(2), .more > .link { justify-self: start; }
-      .project:target { margin-inline: auto; }
+      .project:is(.current, .no-js :target) { margin-inline: auto; }
+      .project-nav { padding-inline: 6px; }
+      .project-nav .link { font-size: .82rem; gap: 5px; }
+      .project-nav .row { gap: 16px; }
       .detail { padding-inline: 7px; }
       #about:target, #about:has(#contact:target) { grid-template-columns: 1fr; gap: 28px; max-width: 500px; margin-top: 10px; padding-inline: 6px; }
       .bio { grid-row: 1; }
@@ -257,6 +287,7 @@
   <a class="skip" href="#work">Skip to content</a>
   <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="external" viewBox="0 0 18 18"><path d="M3 15 15 3M4 3h11v11"/></symbol>
+    <symbol id="grid" viewBox="0 0 18 18"><path d="M2 2h5v5H2zM11 2h5v5h-5zM2 11h5v5H2zM11 11h5v5h-5z"/></symbol>
     <symbol id="back" viewBox="0 0 18 18"><path d="M17 9H2m6-6L2 9l6 6"/></symbol>
   </svg>
   <header class="masthead" id="hero">
@@ -286,17 +317,24 @@
   <main class="wrap">
     <section id="work" aria-label="Work" tabindex="-1">
       <h1 class="gallery-title sr-only">Kern Hendricks — Films and photography</h1>
+      <nav class="project-nav" aria-label="Project navigation">
+        <a class="link back" href="#work"><svg class="icon" aria-hidden="true"><use href="#grid"/></svg> All work</a>
+        <div class="row" hidden>
+          <a class="link previous"><svg class="icon" aria-hidden="true"><use href="#back"/></svg> Previous</a>
+          <a class="link next">Next <svg class="icon" aria-hidden="true"><use href="#back"/></svg></a>
+        </div>
+      </nav>
       <div class="gallery">
 
         <article class="project" id="arriving-in-europe" tabindex="-1">
-          <a class="link back" href="#work"><svg class="icon" aria-hidden="true"><use href="#back"/></svg> All work</a>
           <div class="frame">
-            <video muted loop playsinline preload="none" poster="previews/dw-refugees-poster.jpg" src="previews/dw-refugees-preview.mp4" aria-hidden="true"></video>
+            <video muted loop playsinline preload="none" poster="/previews/dw-refugees-poster.jpg" src="/previews/dw-refugees-preview.mp4" aria-hidden="true"></video>
             <div class="cover-links">
               <a class="cover-title" href="#arriving-in-europe">Arriving in Europe<small>DW Documentary</small></a>
               <a class="quick-watch link" href="https://www.youtube.com/watch?v=f2q9bI3O-Sc" target="_blank" rel="noopener noreferrer" aria-label="Watch film – Arriving in Europe">Watch film <svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
             </div>
             <a class="watch-cover" href="https://www.youtube.com/watch?v=f2q9bI3O-Sc" target="_blank" rel="noopener noreferrer" aria-label="Play Arriving in Europe">
+              <img src="/previews/dw-still.jpg" alt="" loading="lazy">
               <svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="28" fill="#000" fill-opacity=".4" stroke="white"/><path fill="white" d="M24 18L43 30 24 42Z"/></svg>
             </a>
           </div>
@@ -313,14 +351,14 @@
         </article>
 
         <article class="project" id="showreel" tabindex="-1">
-          <a class="link back" href="#work"><svg class="icon" aria-hidden="true"><use href="#back"/></svg> All work</a>
           <div class="frame">
-            <video muted loop playsinline preload="none" data-start="9" poster="previews/reel-still.jpg" src="previews/hero-showreel.mp4" aria-hidden="true"></video>
+            <video muted loop playsinline preload="none" data-start="9" poster="/previews/reel-still.jpg" src="/previews/hero-showreel.mp4" aria-hidden="true"></video>
             <div class="cover-links">
               <a class="cover-title" href="#showreel">Showreel<small>2026</small></a>
               <a class="quick-watch link" href="https://www.youtube.com/watch?v=aoZN04k0Y5A" target="_blank" rel="noopener noreferrer" aria-label="Watch reel – 2026 showreel">Watch reel <svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
             </div>
             <a class="watch-cover" href="https://www.youtube.com/watch?v=aoZN04k0Y5A" target="_blank" rel="noopener noreferrer" aria-label="Play Showreel">
+              <img src="/previews/reel-cover.jpg" alt="" loading="lazy">
               <svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="28" fill="#000" fill-opacity=".4" stroke="white"/><path fill="white" d="M24 18L43 30 24 42Z"/></svg>
             </a>
           </div>
@@ -336,11 +374,10 @@
         </article>
 
         <article class="project" id="coal-mines" tabindex="-1">
-          <a class="link back" href="#work"><svg class="icon" aria-hidden="true"><use href="#back"/></svg> All work</a>
           <div class="frame photo">
             <picture>
-              <source srcset="photos/coal-worker.webp" type="image/webp">
-              <img src="photos/coal-worker.jpg" alt="A miner working at a coal seam">
+              <source srcset="/photos/coal-worker.webp" type="image/webp">
+              <img src="/photos/coal-worker.jpg" alt="A miner working at a coal seam">
             </picture>
             <div class="cover-links">
               <a class="cover-title" href="#coal-mines">Afghanistan’s coal mines<small>VICE · Photo story</small></a>
@@ -358,14 +395,14 @@
         </article>
 
         <article class="project" id="settler-violence" tabindex="-1">
-          <a class="link back" href="#work"><svg class="icon" aria-hidden="true"><use href="#back"/></svg> All work</a>
           <div class="frame">
-            <video muted loop playsinline preload="none" poster="previews/settler-violence-poster.jpg" src="previews/settler-violence-preview.mp4" aria-hidden="true"></video>
+            <video muted loop playsinline preload="none" poster="/previews/settler-violence-poster.jpg" src="/previews/settler-violence-preview.mp4" aria-hidden="true"></video>
             <div class="cover-links">
               <a class="cover-title" href="#settler-violence">Settler Violence<small>Independent</small></a>
               <a class="quick-watch link" href="https://www.youtube.com/watch?v=sIFpTlGrddY" target="_blank" rel="noopener noreferrer" aria-label="Watch film – Settler Violence">Watch film <svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
             </div>
             <a class="watch-cover" href="https://www.youtube.com/watch?v=sIFpTlGrddY" target="_blank" rel="noopener noreferrer" aria-label="Play Settler Violence">
+              <img src="/previews/settler-violence-poster.jpg" alt="" loading="lazy">
               <svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="28" fill="#000" fill-opacity=".4" stroke="white"/><path fill="white" d="M24 18L43 30 24 42Z"/></svg>
             </a>
           </div>
@@ -382,14 +419,14 @@
         </article>
 
         <article class="project" id="mental-health-west-bank" tabindex="-1">
-          <a class="link back" href="#work"><svg class="icon" aria-hidden="true"><use href="#back"/></svg> All work</a>
           <div class="frame">
-            <video muted loop playsinline preload="none" data-start="9" poster="previews/undark-still.jpg" src="previews/mental-health-preview.mp4" aria-hidden="true"></video>
+            <video muted loop playsinline preload="none" data-start="9" poster="/previews/undark-still.jpg" src="/previews/mental-health-preview.mp4" aria-hidden="true"></video>
             <div class="cover-links">
               <a class="cover-title" href="#mental-health-west-bank">A Mental Health Crisis<small>Undark</small></a>
               <a class="quick-watch link" href="https://www.youtube.com/watch?v=hwDByBSuK60" target="_blank" rel="noopener noreferrer" aria-label="Watch film – A Mental Health Crisis">Watch film <svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
             </div>
             <a class="watch-cover" href="https://www.youtube.com/watch?v=hwDByBSuK60" target="_blank" rel="noopener noreferrer" aria-label="Play A Mental Health Crisis">
+              <img src="/previews/undark-cover.jpg" alt="" loading="lazy">
               <svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="28" fill="#000" fill-opacity=".4" stroke="white"/><path fill="white" d="M24 18L43 30 24 42Z"/></svg>
             </a>
           </div>
@@ -408,23 +445,23 @@
 
         <div class="frame album">
           <picture>
-              <source srcset="photos/child-mountain-ridge.webp" type="image/webp">
-              <img src="photos/child-mountain-ridge.jpg" alt="A child on a mountain ridge below snow-capped peaks">
+              <source srcset="/photos/child-mountain-ridge.webp" type="image/webp">
+              <img src="/photos/child-mountain-ridge.jpg" alt="A child on a mountain ridge below snow-capped peaks">
             </picture>
           <div class="cover-links">
-            <a class="cover-title" href="reporting.html#photography">Photographs<small>View gallery</small></a>
+            <a class="cover-title" href="/reporting.html#photography">Photographs<small>View gallery</small></a>
           </div>
         </div>
 
         <article class="project" id="ukraine-cancer" tabindex="-1">
-          <a class="link back" href="#work"><svg class="icon" aria-hidden="true"><use href="#back"/></svg> All work</a>
           <div class="frame">
-            <video muted loop playsinline preload="none" poster="previews/ukraine-cancer-poster.jpg" src="previews/ukraine-cancer-preview.mp4" aria-hidden="true"></video>
+            <video muted loop playsinline preload="none" poster="/previews/ukraine-cancer-poster.jpg" src="/previews/ukraine-cancer-preview.mp4" aria-hidden="true"></video>
             <div class="cover-links">
               <a class="cover-title" href="#ukraine-cancer">Evacuating Children with Cancer<small>Scientific American</small></a>
               <a class="quick-watch link" href="https://www.youtube.com/watch?v=vGo0Xzw0YpU" target="_blank" rel="noopener noreferrer" aria-label="Watch film – Evacuating Children with Cancer">Watch film <svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
             </div>
             <a class="watch-cover" href="https://www.youtube.com/watch?v=vGo0Xzw0YpU" target="_blank" rel="noopener noreferrer" aria-label="Play Evacuating Children with Cancer">
+              <img src="/previews/ukraine-cover.jpg" alt="" loading="lazy">
               <svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="28" fill="#000" fill-opacity=".4" stroke="white"/><path fill="white" d="M24 18L43 30 24 42Z"/></svg>
             </a>
           </div>
@@ -442,11 +479,10 @@
         </article>
 
         <article class="project" id="poppy-harvest" tabindex="-1">
-          <a class="link back" href="#work"><svg class="icon" aria-hidden="true"><use href="#back"/></svg> All work</a>
           <div class="frame photo">
             <picture>
-              <source srcset="photos/poppy-bulb.webp" type="image/webp">
-              <img src="photos/poppy-bulb.jpg" alt="A hand scoring a poppy bulb">
+              <source srcset="/photos/poppy-bulb.webp" type="image/webp">
+              <img src="/photos/poppy-bulb.jpg" alt="A hand scoring a poppy bulb">
             </picture>
             <div class="cover-links">
               <a class="cover-title" href="#poppy-harvest">The poppy harvest<small>VICE · Photo story</small></a>
@@ -464,14 +500,14 @@
         </article>
 
         <article class="project" id="lebanon" tabindex="-1">
-          <a class="link back" href="#work"><svg class="icon" aria-hidden="true"><use href="#back"/></svg> All work</a>
           <div class="frame">
-            <video muted loop playsinline preload="none" data-start="6" poster="previews/lebanon-still.jpg" src="previews/lebanon-preview.mp4" aria-hidden="true"></video>
+            <video muted loop playsinline preload="none" data-start="6" poster="/previews/lebanon-still.jpg" src="/previews/lebanon-preview.mp4" aria-hidden="true"></video>
             <div class="cover-links">
               <a class="cover-title" href="#lebanon">War in Lebanon<small>Independent</small></a>
               <a class="quick-watch link" href="https://www.youtube.com/watch?v=992beLXGrMw" target="_blank" rel="noopener noreferrer" aria-label="Watch film – War in Lebanon">Watch film <svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
             </div>
             <a class="watch-cover" href="https://www.youtube.com/watch?v=992beLXGrMw" target="_blank" rel="noopener noreferrer" aria-label="Play War in Lebanon">
+              <img src="/previews/lebanon-still.jpg" alt="" loading="lazy">
               <svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="28" fill="#000" fill-opacity=".4" stroke="white"/><path fill="white" d="M24 18L43 30 24 42Z"/></svg>
             </a>
           </div>
@@ -489,7 +525,6 @@
       </div>
       <div class="more">
         <article class="project text-only" id="serbia" tabindex="-1">
-          <a class="link back" href="#work"><svg class="icon" aria-hidden="true"><use href="#back"/></svg> All work</a>
           <a href="#serbia" class="teaser link">Channel 4 News · Serbia <svg class="icon" aria-hidden="true"><use href="#back"/></svg></a>
           <div class="detail">
             <p class="label">Channel 4 News / ITN · Dec 2026</p>
@@ -506,7 +541,6 @@
           </div>
         </article>
         <article class="project text-only" id="the-night-doctrine" tabindex="-1">
-          <a class="link back" href="#work"><svg class="icon" aria-hidden="true"><use href="#back"/></svg> All work</a>
           <a href="#the-night-doctrine" class="teaser link">The Night Doctrine · ProPublica <svg class="icon" aria-hidden="true"><use href="#back"/></svg></a>
           <div class="detail">
             <p class="label">ProPublica · 2023 · 16 min</p>
@@ -517,19 +551,19 @@
             <div class="row"><a class="link" href="https://www.propublica.org/video/the-night-doctrine-the-truth-about-afghanistans-zero-unit-night-raids" target="_blank" rel="noopener noreferrer">Watch film <svg class="icon" aria-hidden="true"><use href="#external"/></svg></a><button class="link copy-link" hidden type="button">Copy link</button></div>
           </div>
         </article>
-        <a class="link" href="reporting.html">Writing &amp; photography <svg class="icon" aria-hidden="true"><use href="#back"/></svg></a>
+        <a class="link" href="/reporting.html">Writing &amp; photography <svg class="icon" aria-hidden="true"><use href="#back"/></svg></a>
       </div>
     </section>
 
     <section id="about" aria-label="About and contact" tabindex="-1">
       <picture>
-        <source srcset="kern-portrait.webp" type="image/webp">
-        <img src="kern-portrait.jpg" alt="Kern Hendricks with his camera" width="1024" height="980" loading="lazy">
+        <source srcset="/kern-portrait.webp" type="image/webp">
+        <img src="/kern-portrait.jpg" alt="Kern Hendricks with his camera" width="1024" height="980" loading="lazy">
       </picture>
       <div class="bio" id="contact">
         <h1>Hi, I’m Kern.</h1>
         <p>I’m a filmmaker and photographer based in London. I shoot, produce and edit, sometimes on my own and sometimes with a crew.</p>
-        <p>I spent a few years reporting from Kabul. You can <a href="reporting.html#writing">read some of those stories here</a>.</p>
+        <p>I spent a few years reporting from Kabul. You can <a href="/reporting.html#writing">read some of those stories here</a>.</p>
         <div class="contact-row row">
           <a class="email link" href="mailto:kernhendricks@gmail.com">kernhendricks@gmail.com</a>
           <button type="button" class="link copy" hidden>
@@ -542,7 +576,7 @@
           <a class="link" href="https://www.youtube.com/@KernHendricks" target="_blank" rel="noopener noreferrer">YouTube</a>
           <a class="link" href="https://www.instagram.com/kernhendricks/" target="_blank" rel="noopener noreferrer">Instagram</a>
           <a class="link" href="https://x.com/kernhendricks" target="_blank" rel="noopener noreferrer">Twitter / X</a>
-          <a class="link" href="reporting.html">Reporting archive</a>
+          <a class="link" href="/reporting.html">Reporting archive</a>
         </div>
       </div>
     </section>
@@ -550,6 +584,11 @@
   <footer>
     <div class="row wrap">
       <span>© 2026 Kern Hendricks</span>
+      <div class="footer-contact">
+        <span>London, UK</span>
+        <span aria-hidden="true">·</span>
+        <a class="link" href="mailto:kernhendricks@gmail.com">kernhendricks@gmail.com</a>
+      </div>
       <a class="link" href="#hero">Back to top ↑</a>
     </div>
   </footer>
@@ -588,18 +627,75 @@
       }
     }
 
+    // The static /work/ pages carry preview metadata. Within the portfolio,
+    // keep the same document, video elements and playback preferences.
+    const projects = [...work.querySelectorAll('.project')];
+    const previous = document.querySelector('.project-nav .previous');
+    const next = document.querySelector('.project-nav .next');
+    const projectPath = project => '/work/' + project.id + '/';
+    const galleryLink = project => project.querySelector('.cover-title, .teaser');
+    for (const project of projects) galleryLink(project).href = projectPath(project);
+
+    function setNeighbour(link, project) {
+      link.href = projectPath(project);
+      link.setAttribute('aria-label', link.textContent.trim() + ' project, ' + project.querySelector('h1').textContent);
+    }
+
+    // Keep the browser's share sheet in sync with the metadata a link crawler
+    // receives. Only copy plain strings, never insert the downloaded HTML.
+    const canonical = document.querySelector('link[rel="canonical"]');
+    const homeURL = canonical.href;
+    const tags = [...document.querySelectorAll('meta[property^="og:"], meta[name^="twitter:"], meta[name="description"]')];
+    const defaults = tags.map(tag => tag.content);
+    async function updateShareInfo(project) {
+      const url = project ? new URL(projectPath(project), homeURL).href : homeURL;
+      if (canonical.href === url) return;
+      canonical.href = url;
+      tags.forEach((tag, index) => { tag.content = defaults[index]; });
+      if (!project) return;
+      try {
+        const response = await fetch(projectPath(project));
+        if (!response.ok) return;
+        const head = new DOMParser().parseFromString(await response.text(), 'text/html').head;
+        if (canonical.href !== url) return;
+        for (const tag of tags) {
+          const key = tag.name ? 'name' : 'property';
+          const source = head.querySelector('meta[' + key + '="' + tag.getAttribute(key) + '"]');
+          if (source) tag.content = source.content;
+        }
+      } catch {
+        // Navigation and copying the URL still work if the visitor is offline.
+      }
+    }
+
     function showPage() {
-      if (location.hash === '#photography' || location.hash === '#writing') {
-        location.replace('reporting.html' + location.hash);
+      const hash = location.hash;
+      if (hash === '#photography' || hash === '#writing') {
+        location.replace('/reporting.html' + hash);
         return;
       }
-      const target = document.getElementById(location.hash.slice(1));
-      const project = target?.matches('.project') ? target : null;
-      const about = target?.closest('#about');
+      const project = projects.find(item => hash ? '#' + item.id === hash : location.pathname === projectPath(item));
+      if (hash && !project && location.pathname.startsWith('/work/')) {
+        history.replaceState(history.state, '', '/' + hash);
+      }
+      const about = hash === '#about' || hash === '#contact';
       inGallery = !project && !about;
+      for (const item of projects) item.classList.toggle('current', item === project);
+      if (project) {
+        // Old bookmarks and the static entry pages arrive via the original hash.
+        if (hash) {
+          history.replaceState(history.state, '', projectPath(project));
+          window.scrollTo(0, 0);
+        }
+        const index = projects.indexOf(project);
+        setNeighbour(previous, projects[(index + projects.length - 1) % projects.length]);
+        setNeighbour(next, projects[(index + 1) % projects.length]);
+        previous.parentElement.hidden = false;
+      }
       const heading = project?.querySelector('h1').textContent;
       document.title = inGallery ? homeTitle : (heading || 'About & contact') + ' | Kern Hendricks';
-      document.querySelector('.skip').hash = project?.id || about?.id || 'work';
+      updateShareInfo(project);
+      document.querySelector('.skip').setAttribute('href', project ? '#' + project.id : about ? '#about' : '#work');
       work.setAttribute('aria-label', heading || 'Work');
       for (const link of document.querySelectorAll('.nav-links a')) {
         if (link.hash === (about ? '#about' : '#work')) link.setAttribute('aria-current', 'page');
@@ -607,8 +703,57 @@
       }
       updatePreviews();
     }
-    showPage();
+
+    // Keep a visitor's starting position with the history entry, even after
+    // several Next/Previous clicks. A fresh shared link has no gallery history.
+    function returnToGallery(origin) {
+      const card = origin && document.getElementById(origin.id);
+      if (!card) {
+        work.focus({ preventScroll: true });
+        window.scrollTo(0, 0);
+        return;
+      }
+      galleryLink(card).focus({ preventScroll: true });
+      if (origin.width === innerWidth) window.scrollTo(0, origin.y);
+      else card.scrollIntoView({ block: 'center' });
+    }
+
+    document.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest('a');
+      if (!link || link.origin !== location.origin) return;
+      const project = projects.find(item => link.pathname === projectPath(item) && !link.hash);
+      if (project) {
+        event.preventDefault();
+        if (inGallery) {
+          history.replaceState({ gallery: { id: project.id, y: scrollY, width: innerWidth } }, '');
+        }
+        history.pushState(history.state, '', link.href);
+        showPage();
+        project.focus({ preventScroll: true });
+        window.scrollTo(0, 0);
+      } else if (link.hash === '#work' && work.querySelector('.current')) {
+        event.preventDefault();
+        history.pushState(history.state, '', '/#work');
+        showPage();
+        returnToGallery(history.state?.gallery);
+      }
+    });
+
+    document.addEventListener('keydown', event => {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (!work.querySelector('.current')) return;
+      if (event.key === 'ArrowLeft') previous.click();
+      if (event.key === 'ArrowRight') next.click();
+    });
+
+    window.addEventListener('popstate', () => {
+      showPage();
+      if (inGallery && history.state?.gallery) returnToGallery(history.state.gallery);
+    });
     window.addEventListener('hashchange', showPage);
+    showPage();
+    document.documentElement.classList.remove('no-js');
 
     // On touch, reduced motion or data saving, visitors can start the previews themselves.
     if ('IntersectionObserver' in window) {
@@ -639,6 +784,13 @@
       });
       document.addEventListener('visibilitychange', updatePreviews);
     }
+
+    // Keep “Back to top” in the current view, including About and project pages.
+    document.querySelector('footer a[href="#hero"]').addEventListener('click', event => {
+      event.preventDefault();
+      document.querySelector('.brand').focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    });
 
     // Mail links always open the visitor’s email app. Copying is a separate action.
     const statusLine = document.querySelector('.copy-status');
